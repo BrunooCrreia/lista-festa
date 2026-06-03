@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lista da Festa 🎉</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --surface: #1a1917;
+    --surface2: #242220;
+    --accent: #f0c040;
+    --accent2: #e8855a;
+    --text: #f5f0e8;
+    --muted: #7a7570;
+    --border: rgba(255,255,255,0.08);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 80px;
+  }
+
+  /* Header */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 24px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%; transform: translateX(-50%);
+    width: 300px; height: 200px;
+    background: radial-gradient(ellipse, rgba(240,192,64,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-tag {
+    display: inline-block;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(240,192,64,0.1);
+    border: 1px solid rgba(240,192,64,0.25);
+    border-radius: 99px;
+    padding: 4px 14px;
+    margin-bottom: 16px;
+  }
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 6vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+  .header h1 span { color: var(--accent); }
+  .header p {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 300;
+    letter-spacing: 0.3px;
+  }
+
+  /* Counter bar */
+  .counter-bar {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+    display: block;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 4px;
+    display: block;
+  }
+
+  /* Main content */
+  .content { max-width: 560px; margin: 0 auto; padding: 28px 16px 0; }
+
+  /* Form */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 28px;
+  }
+  .form-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .input-group { margin-bottom: 12px; }
+  .input-group label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+  .input-group input, .input-group select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input-group input:focus, .input-group select:focus {
+    border-color: rgba(240,192,64,0.4);
+  }
+  .input-group input::placeholder { color: var(--muted); }
+  .input-group select option { background: #1a1917; }
+  .btn-add {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #0f0e0c;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 4px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn-add:hover { opacity: 0.9; }
+  .btn-add:active { transform: scale(0.98); }
+  .btn-add:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Lista */
+  .lista-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .lista-titulo {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .live-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #5ec97a;
+    letter-spacing: 1px;
+  }
+  .live-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #5ec97a;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+
+  /* Item card */
+  .item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .item-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .item-body { flex: 1; min-width: 0; }
+  .item-nome {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item-o-que {
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item-categoria {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .btn-del {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 18px;
+    padding: 4px;
+    line-height: 1;
+    transition: color 0.2s;
+    flex-shrink: 0;
+  }
+  .btn-del:hover { color: #e85a5a; }
+
+  .empty {
+    text-align: center;
+    padding: 48px 0;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty p { font-size: 14px; }
+
+  .loading {
+    text-align: center;
+    padding: 48px 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--accent);
+    color: #0f0e0c;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: 99px;
+    transition: transform 0.3s ease;
+    pointer-events: none;
+    z-index: 100;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Categorias cores */
+  .cat-bebida    { background: rgba(94,149,201,0.15); color: #7ab4e8; }
+  .cat-comida    { background: rgba(94,201,122,0.15); color: #7ae89a; }
+  .cat-sobremesa { background: rgba(232,133,90,0.15); color: #f0a070; }
+  .cat-outro     { background: rgba(180,140,255,0.15); color: #c4a0ff; }
+
+  .av-bebida    { background: rgba(94,149,201,0.2); color: #7ab4e8; }
+  .av-comida    { background: rgba(94,201,122,0.2); color: #7ae89a; }
+  .av-sobremesa { background: rgba(232,133,90,0.2); color: #f0a070; }
+  .av-outro     { background: rgba(180,140,255,0.2); color: #c4a0ff; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-tag">🎉 Lista Colaborativa</div>
+  <h1>O que cada um<br>vai <span>trazer?</span></h1>
+  <p>Preencha seu nome e o que vai levar para a festa</p>
+</div>
+
+<div class="counter-bar">
+  <div class="stat">
+    <span class="stat-num" id="total">0</span>
+    <span class="stat-label">confirmados</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num" id="total-bebida" style="color:#7ab4e8">0</span>
+    <span class="stat-label">bebidas</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num" id="total-comida" style="color:#7ae89a">0</span>
+    <span class="stat-label">comidas</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num" id="total-sobremesa" style="color:#f0a070">0</span>
+    <span class="stat-label">sobremesas</span>
+  </div>
+</div>
+
+<div class="content">
+  <div class="form-card">
+    <div class="form-title">Adicionar item</div>
+    <div class="input-group">
+      <label>Seu nome</label>
+      <input type="text" id="inp-nome" placeholder="Ex: Bruno" maxlength="40" />
+    </div>
+    <div class="input-group">
+      <label>O que vai trazer</label>
+      <input type="text" id="inp-item" placeholder="Ex: Picanha 2kg" maxlength="60" />
+    </div>
+    <div class="input-group">
+      <label>Categoria</label>
+      <select id="inp-cat">
+        <option value="comida">🍖 Comida</option>
+        <option value="bebida">🍺 Bebida</option>
+        <option value="sobremesa">🍰 Sobremesa</option>
+        <option value="outro">✨ Outro</option>
+      </select>
+    </div>
+    <button class="btn-add" id="btn-add" onclick="adicionar()">Confirmar presença</button>
+  </div>
+
+  <div class="lista-header">
+    <span class="lista-titulo">Lista da galera</span>
+    <span class="live-badge"><span class="live-dot"></span> ao vivo</span>
+  </div>
+
+  <div id="lista"><div class="loading">Carregando...</div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyABJggn2IdJSUNPhW--6wUKmhLBKVfjou4",
+  authDomain: "lista-festa.firebaseapp.com",
+  databaseURL: "https://lista-festa-default-rtdb.firebaseio.com",
+  projectId: "lista-festa",
+  storageBucket: "lista-festa.firebasestorage.app",
+  messagingSenderId: "299441153585",
+  appId: "1:299441153585:web:da45e205c927eb982b1710"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const ref = db.ref('itens');
+
+// IDs dos itens adicionados nessa sessão
+function getMeusIds() {
+  try { return JSON.parse(localStorage.getItem('festa-meus-ids') || '[]'); } catch { return []; }
+}
+function salvarMeuId(id) {
+  const ids = getMeusIds();
+  ids.push(id);
+  localStorage.setItem('festa-meus-ids', JSON.stringify(ids));
+}
+function removerMeuId(id) {
+  const ids = getMeusIds().filter(i => i !== id);
+  localStorage.setItem('festa-meus-ids', JSON.stringify(ids));
+}
+
+function iniciais(nome) {
+  return nome.trim().split(' ').map(p => p[0]).slice(0,2).join('').toUpperCase();
+}
+
+function catLabel(cat) {
+  const m = { comida:'🍖 Comida', bebida:'🍺 Bebida', sobremesa:'🍰 Sobremesa', outro:'✨ Outro' };
+  return m[cat] || cat;
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+ref.on('value', snap => {
+  const lista = document.getElementById('lista');
+  const data = snap.val();
+  const itens = data ? Object.entries(data).map(([k,v]) => ({id:k,...v})) : [];
+  const meusIds = getMeusIds();
+
+  // Contadores
+  document.getElementById('total').textContent = itens.length;
+  document.getElementById('total-bebida').textContent = itens.filter(i=>i.cat==='bebida').length;
+  document.getElementById('total-comida').textContent = itens.filter(i=>i.cat==='comida').length;
+  document.getElementById('total-sobremesa').textContent = itens.filter(i=>i.cat==='sobremesa').length;
+
+  if (itens.length === 0) {
+    lista.innerHTML = `<div class="empty"><div class="empty-icon">🎈</div><p>Ninguém adicionou nada ainda.<br>Seja o primeiro!</p></div>`;
+    return;
+  }
+
+  lista.innerHTML = itens.reverse().map(item => {
+    const isMeu = meusIds.includes(item.id);
+    return `
+    <div class="item">
+      <div class="item-avatar av-${item.cat}">${iniciais(item.nome)}</div>
+      <div class="item-body">
+        <div class="item-nome">${item.nome}</div>
+        <div class="item-o-que">${item.oQue}</div>
+      </div>
+      <span class="item-categoria cat-${item.cat}">${catLabel(item.cat)}</span>
+      ${isMeu ? `<button class="btn-del" onclick="remover('${item.id}')" title="Remover meu item">×</button>` : ''}
+    </div>`;
+  }).join('');
+});
+
+async function adicionar() {
+  const nome = document.getElementById('inp-nome').value.trim();
+  const oQue = document.getElementById('inp-item').value.trim();
+  const cat  = document.getElementById('inp-cat').value;
+  if (!nome || !oQue) { toast('Preencha nome e o que vai trazer!'); return; }
+
+  const btn = document.getElementById('btn-add');
+  btn.disabled = true;
+  btn.textContent = 'Adicionando...';
+
+  try {
+    const novoRef = await ref.push({ nome, oQue, cat, ts: Date.now() });
+    salvarMeuId(novoRef.key);
+    document.getElementById('inp-nome').value = '';
+    document.getElementById('inp-item').value = '';
+    toast('✓ Adicionado com sucesso!');
+  } catch(e) {
+    toast('Erro ao salvar. Tente novamente.');
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Confirmar presença';
+}
+
+async function remover(id) {
+  if (!confirm('Remover seu item?')) return;
+  await ref.child(id).remove();
+  removerMeuId(id);
+  toast('Item removido');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') adicionar();
+});
+</script>
+</body>
+</html>
